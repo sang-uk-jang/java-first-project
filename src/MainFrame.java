@@ -37,12 +37,8 @@ public class MainFrame extends JFrame {
     }
 
     private void deletePanel() {
-        //첼맥
-        // 필요한 컴포넌트 선언 및 사용
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel titleLabel = new JLabel("일정 삭제");
         titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 20));
@@ -50,84 +46,62 @@ public class MainFrame extends JFrame {
         panel.add(titleLabel, BorderLayout.NORTH);
 
         JPanel inputPanel = new JPanel(new FlowLayout());
-
         JLabel dateLabel = new JLabel("날짜 (YYYY-MM-DD)");
         JTextField dateField = new JTextField(15);
-
         inputPanel.add(dateLabel);
         inputPanel.add(dateField);
-
         panel.add(inputPanel, BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel();
-
         JButton confirmButton = new JButton("확인");
         JButton cancelButton = new JButton("취소");
-
         buttonPanel.add(confirmButton);
         buttonPanel.add(cancelButton);
-
         panel.add(buttonPanel, BorderLayout.SOUTH);
 
-        // CalendarManager로 날짜 검증
-        // 이벤트 처리
         confirmButton.addActionListener(e -> {
-
             String dateText = dateField.getText().trim();
 
             if (dateText.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                        panel,
-                        "날짜를 입력해주세요. (예: 2026-11-27)"
-                );
+                JOptionPane.showMessageDialog(panel, "날짜를 입력해주세요. (예: 2026-11-27)");
                 return;
             }
 
             String[] parts = dateText.split("-");
-
             if (parts.length != 3) {
-                JOptionPane.showMessageDialog(
-                        panel,
-                        "날짜 형식을 확인해주세요. (예: 2026-11-27)"
-                );
+                JOptionPane.showMessageDialog(panel, "날짜 형식을 확인해주세요. (예: 2026-11-27)");
                 return;
             }
 
-            int year;
-            int month;
-            int day;
-
+            int year, month, day;
             try {
                 year = Integer.parseInt(parts[0]);
                 month = Integer.parseInt(parts[1]);
                 day = Integer.parseInt(parts[2]);
-
             } catch (NumberFormatException ex) {
-
-                JOptionPane.showMessageDialog(
-                        panel,
-                        "연, 월, 일을 숫자로 입력해주세요."
-                );
+                JOptionPane.showMessageDialog(panel, "연, 월, 일을 숫자로 입력해주세요.");
                 return;
             }
 
             if (!CalendarManager.isValidDate(year, month, day)) {
-                JOptionPane.showMessageDialog(
-                        panel,
-                        "유효하지 않은 날짜입니다."
-                );
+                JOptionPane.showMessageDialog(panel, "유효하지 않은 날짜입니다.");
                 return;
             }
 
-            // 확인 클릭 -> CalFile 객체 생성 -> dayViewPanel(CalFile, 1) 호출
-            CalFile calFile = new CalFile(year, month, day, "");
+            // 해당 날짜에 실제 저장된 일정 파일이 있는지 먼저 확인
+            CalFile targetFile = IO.fileRead(year, month, day);
+            if (targetFile == null) {
+                JOptionPane.showMessageDialog(panel, "해당 날짜에 삭제할 일정이 없습니다.");
+                return;
+            }
 
-            dayViewPanel(calFile, 1);
+            dateField.setText("");
+            dayViewPanel(targetFile, 1);
             showPanel("dayViewPanel");
         });
 
-        // 취소 클릭 -> showPanel("firstPanel") 호출
         cancelButton.addActionListener(e -> {
+            dateField.setText("");
             showPanel("firstPanel");
         });
 
