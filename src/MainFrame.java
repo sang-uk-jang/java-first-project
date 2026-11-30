@@ -43,16 +43,11 @@ public class MainFrame extends JFrame {
         JLabel title = new JLabel("공부 분석");
         title.setHorizontalAlignment(SwingConstants.CENTER);
 
-        Color backgroundColor = new Color(244, 246, 249);
-
-        panel.setBackground(backgroundColor);
-
         panel.setBorder(
                 BorderFactory.createEmptyBorder(20, 30, 20, 30)
         );
 
         title.setFont(new Font("맑은 고딕", Font.BOLD, 26));
-        title.setForeground(new Color(36, 50, 71));
 
         title.setBorder(
                 BorderFactory.createEmptyBorder(10, 0, 10, 0)
@@ -67,18 +62,8 @@ public class MainFrame extends JFrame {
 
         JButton btn = new JButton("돌아가기");
 
-        btn.setBackground(new Color(55, 105, 184));
-        btn.setForeground(Color.WHITE);
-
-        btn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
 
         btn.setPreferredSize(new Dimension(130, 35));
-        btn.setFocusPainted(false);
-        btn.setBorderPainted(false);
-        btn.setContentAreaFilled(false);
-        btn.setOpaque(true);
-
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         JLabel[] content1 = new JLabel[4];
         int totalTime = 0;
@@ -130,31 +115,18 @@ public class MainFrame extends JFrame {
         );
         JPanel[] panels = new JPanel[4];
 
-
-        Color[] colors = {
-                new Color(55, 105, 184),  // 파란색
-                new Color(55, 105, 184),  // 파란색
-                new Color(51, 146, 107),  // 초록색
-                new Color(212, 135, 69)   // 주황색
-        };
-
-        panel2.setOpaque(false);
-
         for (int i = 0; i < panels.length; i++) {
 
             panels[i] = new JPanel(new GridLayout(2, 1));
             panels[i].setPreferredSize(new Dimension(200, 100));
-            panels[i].setBackground(Color.WHITE);
 
             // 항목 제목
             content[i].setHorizontalAlignment(SwingConstants.CENTER);
-            content[i].setFont(new Font("맑은 고딕", Font.PLAIN, 14));
-            content[i].setForeground(new Color(100, 110, 125));
+            content[i].setFont(new Font("맑은 고딕", Font.PLAIN, 14));;
 
             // 통계 결과
             content1[i].setHorizontalAlignment(SwingConstants.CENTER);
             content1[i].setFont(new Font("맑은 고딕", Font.BOLD, 25));
-            content1[i].setForeground(colors[i]);
 
             // 테두리와 내부 여백
             panels[i].setBorder(
