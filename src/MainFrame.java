@@ -219,6 +219,10 @@ public class MainFrame extends JFrame {
                                 }
                                 int flag = 0;
                                 for(int i=0; i<validId.length;i++){
+                                    if(text.getText().isEmpty()){
+                                        JOptionPane.showMessageDialog(panel,"삭제할 과목 번호를 입력해주세요");
+                                        return;
+                                    }
                                     if(Integer.parseInt(text.getText()) == validId[i]){
                                         flag = 1;
                                     }
