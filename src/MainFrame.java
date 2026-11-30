@@ -385,39 +385,94 @@ public class MainFrame extends JFrame {
 
     private void searchPanel() {
         //첼맥
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(4, 1, 10, 10));
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
+        // 제목
         JLabel titleLabel = new JLabel("일정 조회");
-        JLabel dateLabel = new JLabel("조회할 날짜를 입력하세요 (YYYY-MM-DD)");
+        titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 20));
+        titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        panel.add(titleLabel, BorderLayout.NORTH);
 
-        JTextField dateField = new JTextField();
+        // 날짜 입력
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+        JLabel dateLabel = new JLabel("조회할 날짜를 입력하세요 (YYYY-MM-DD)");
+        JTextField dateField = new JTextField(15);
+
+        inputPanel.add(dateLabel);
+        inputPanel.add(dateField);
+
+        panel.add(inputPanel, BorderLayout.CENTER);
+
+        // 버튼
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
 
         JButton confirmButton = new JButton("확인");
         JButton cancelButton = new JButton("취소");
 
-        panel.add(titleLabel);
-        panel.add(dateLabel);
-        panel.add(dateField);
-        panel.add(confirmButton);
-        panel.add(cancelButton);
+        buttonPanel.add(confirmButton);
+        buttonPanel.add(cancelButton);
 
-        // 확인 버튼 이벤트
+        panel.add(buttonPanel, BorderLayout.SOUTH);
+
+        // 확인 버튼
         confirmButton.addActionListener(e -> {
-            String date = dateField.getText();
+            String dateText = dateField.getText().trim();
 
-            if (date.isEmpty()) {
-                JOptionPane.showMessageDialog(panel, "날짜를 입력하세요.");
+            if (dateText.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "날짜를 입력하세요. (예: 2026-11-27)"
+                );
                 return;
             }
 
-            // 날짜 확인 후 조회 처리
-            // TODO: CalendarManager 날짜 검증 및 조회 기능 연결
+            String[] parts = dateText.split("-");
+
+            if (parts.length != 3) {
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "날짜 형식을 확인하세요. (예: 2026-11-27)"
+                );
+                return;
+            }
+
+            int year;
+            int month;
+            int day;
+
+            try {
+                year = Integer.parseInt(parts[0]);
+                month = Integer.parseInt(parts[1]);
+                day = Integer.parseInt(parts[2]);
+
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "연, 월, 일을 숫자로 입력하세요."
+                );
+                return;
+            }
+
+            // 날짜 유효성 검사
+            if (!CalendarManager.isValidDate(year, month, day)) {
+                JOptionPane.showMessageDialog(
+                        panel,
+                        "유효하지 않은 날짜입니다."
+                );
+                return;
+            }
+
+            // 조회
+            CalFile calFile = new CalFile(year, month, day, "");
+            dayViewPanel(calFile, 2);
+            showPanel("dayViewPanel");
         });
 
-        // 취소 버튼 이벤트
+        // 취소 버튼
         cancelButton.addActionListener(e -> {
-            showPanel("FirstPanel");
+            showPanel("firstPanel");
         });
 
         frame.add(panel, "searchPanel");
@@ -812,7 +867,8 @@ public class MainFrame extends JFrame {
 
 
 
-    static void main() {
+    public static void main(String[] args) {
         new MainFrame("team_1");
     }
+
 }
