@@ -16,10 +16,20 @@ public class MainFrame extends JFrame {
     private final CardLayout cardLayout = new CardLayout();
     private final static fileIO IO = new fileIO();
     private YearMonth currentYearMonth = YearMonth.now(); // 달력 갱신 매서드
+    private CalFile currentCalFile = null;
+    private LocalDate selectedDate = null;
+
+    private JTextField dateField;
+    private JTextArea recordArea;
+    private JTextField subjectField;
+    private JTextField timeField;
+    private JCheckBox goalCheck;
+    private JCheckBox continueCheck;
+
 
     public MainFrame(String title) {
         super(title);
-        this.setSize(500,500);
+        this.setSize(500, 500);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setLocationRelativeTo(null);
         this.setLayout(cardLayout);
@@ -33,7 +43,7 @@ public class MainFrame extends JFrame {
         modifyPanel();
         searchPanel();
         deletePanel();
-        dayViewPanel(new CalFile(2026,10,10,""), 5);
+        dayViewPanel(new CalFile(2026, 10, 10, ""), 5);
     }
 
     private void deletePanel() {
@@ -139,7 +149,6 @@ public class MainFrame extends JFrame {
     }
 
 
-
     private void dayViewPanel(CalFile file, int flag) {
         //장상욱
         JPanel panel = new JPanel(new BorderLayout());
@@ -148,7 +157,7 @@ public class MainFrame extends JFrame {
 
         JLabel titleLabel = new JLabel("study planner");
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        JLabel dataLabel = new JLabel(file.year + "년 " + file.month + "월 " + file.day+"일");
+        JLabel dataLabel = new JLabel(file.year + "년 " + file.month + "월 " + file.day + "일");
         dataLabel.setHorizontalAlignment(SwingConstants.CENTER);
         panel1.add(titleLabel, "North");
         panel1.add(dataLabel, "Center");
@@ -161,16 +170,16 @@ public class MainFrame extends JFrame {
         JTable table = new JTable(model);
         table.setDefaultRenderer(Object.class, renderer);
 
-        switch (flag){
+        switch (flag) {
             case 0 -> {
-                if(model.getRowCount()>0){
+                if (model.getRowCount() > 0) {
                     model = new DefaultTableModel(tableTitle, 0);
                     table.setModel(model);
                     //모델을 바꿔줄 수 있다.
                 }
                 //file.DoList.add(new Record(1, "2", 3, "true"));
-                for(Record record:file.DoList){
-                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check });
+                for (Record record : file.DoList) {
+                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check});
                 }
 
                 JButton btn1 = new JButton("확인");
@@ -178,7 +187,7 @@ public class MainFrame extends JFrame {
                     @Override
                     public void actionPerformed(ActionEvent e) {
                         IO.writeRecords(file);
-                        JOptionPane.showMessageDialog(panel,"기록이 생성되었습니다.");
+                        JOptionPane.showMessageDialog(panel, "기록이 생성되었습니다.");
                         showPanel("firstPanel");
                     }
                 });
@@ -193,26 +202,26 @@ public class MainFrame extends JFrame {
                 panel2.add(btn2);
             }
             case 1 -> {
-                if(model.getRowCount()>0){
+                if (model.getRowCount() > 0) {
                     model = new DefaultTableModel(tableTitle, 0);
                     table.setModel(model);
                     //모델을 바꿔줄 수 있다.
                 }
                 CalFile result = IO.fileRead(file.year, file.month, file.day);
-                if(result==null){
-                    JOptionPane.showMessageDialog(panel,"삭제할 파일이 없습니다.");
+                if (result == null) {
+                    JOptionPane.showMessageDialog(panel, "삭제할 파일이 없습니다.");
                     showPanel("firstPanel");
                     return;
                 }
-                for(Record record:result.DoList){
-                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check });
+                for (Record record : result.DoList) {
+                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check});
                 }
                 JButton btn1 = new JButton("전체 삭제");
                 btn1.addActionListener(new ActionListener() {
                     @Override
                     public void actionPerformed(ActionEvent e) {
                         IO.deleteFile(result.year, result.month, result.day);
-                        JOptionPane.showMessageDialog(panel,"삭제되었습니다");
+                        JOptionPane.showMessageDialog(panel, "삭제되었습니다");
                         showPanel("firstPanel");
                     }
                 });
@@ -234,30 +243,30 @@ public class MainFrame extends JFrame {
                         btn.addActionListener(new ActionListener() {
                             @Override
                             public void actionPerformed(ActionEvent e) {
-                                if(result.count == 0){
-                                    JOptionPane.showMessageDialog(panel,"삭제할 과목 기록이 없습니다, 파일부터 삭제해주세요");
+                                if (result.count == 0) {
+                                    JOptionPane.showMessageDialog(panel, "삭제할 과목 기록이 없습니다, 파일부터 삭제해주세요");
                                     showPanel("firstPanel");
 
                                 }
                                 int[] validId = new int[result.DoList.size()];
-                                for(int i=0;i<validId.length;i++){
+                                for (int i = 0; i < validId.length; i++) {
                                     validId[i] = result.DoList.get(i).id;
                                 }
                                 int flag = 0;
-                                for(int i=0; i<validId.length;i++){
-                                    if(Integer.parseInt(text.getText()) == validId[i]){
+                                for (int i = 0; i < validId.length; i++) {
+                                    if (Integer.parseInt(text.getText()) == validId[i]) {
                                         flag = 1;
                                     }
 
                                 }
-                                if(flag==1){
+                                if (flag == 1) {
                                     List<Record> tempList = result.DoList;
                                     int tempindex = Integer.parseInt(text.getText());
                                     IO.deleterow(result.year, result.month, result.day, tempindex);
                                     showPanel("firstPanel");
                                     return;
-                                }else {
-                                    JOptionPane.showMessageDialog(panel,"올바르지 않은 과목 번호입니다.");
+                                } else {
+                                    JOptionPane.showMessageDialog(panel, "올바르지 않은 과목 번호입니다.");
                                     showPanel("firstPanel");
                                     return;
                                 }
@@ -269,19 +278,19 @@ public class MainFrame extends JFrame {
                 panel2.add(btn2);
             }
             case 2 -> {
-                if(model.getRowCount()>0){
+                if (model.getRowCount() > 0) {
                     model = new DefaultTableModel(tableTitle, 0);
                     table.setModel(model);
                     //모델을 바꿔줄 수 있다.
                 }
                 CalFile searchFile = IO.fileRead(file.year, file.month, file.day);
-                if(searchFile==null){
-                    JOptionPane.showMessageDialog(panel,"조회할 파일이 없습니다.");
+                if (searchFile == null) {
+                    JOptionPane.showMessageDialog(panel, "조회할 파일이 없습니다.");
                     showPanel("firstPanel");
                     return;
                 }
-                for(Record record:searchFile.DoList){
-                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check });
+                for (Record record : searchFile.DoList) {
+                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check});
                 }
                 JButton btn = new JButton("돌아가기");
                 btn.addActionListener(new ActionListener() {
@@ -293,18 +302,18 @@ public class MainFrame extends JFrame {
                 panel2.add(btn);
             }
             case 3 -> {
-                if(model.getRowCount()>0){
+                if (model.getRowCount() > 0) {
                     model = new DefaultTableModel(tableTitle, 0);
                     table.setModel(model);
                 }
                 CalFile searchFile = IO.fileRead(file.year, file.month, file.day);
-                if(searchFile==null){
-                    JOptionPane.showMessageDialog(panel,"수정할 파일이 없습니다.");
+                if (searchFile == null) {
+                    JOptionPane.showMessageDialog(panel, "수정할 파일이 없습니다.");
                     showPanel("firstPanel");
                     return;
                 }
-                for(Record record:searchFile.DoList){
-                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check });
+                for (Record record : searchFile.DoList) {
+                    model.addRow(new String[]{String.valueOf(record.id), record.title, String.valueOf(record.miniute), record.check});
                 }
                 JButton btn = new JButton("일정 기록 수정");
                 JButton btn2 = new JButton("과목 수정");
@@ -328,7 +337,7 @@ public class MainFrame extends JFrame {
                             public void actionPerformed(ActionEvent e) {
                                 searchFile.content = text.getText();
                                 IO.writeRecords(searchFile);
-                                JOptionPane.showMessageDialog(panel,"일정 기록을 수정했습니다.");
+                                JOptionPane.showMessageDialog(panel, "일정 기록을 수정했습니다.");
                                 showPanel("firstPanel");
                                 return;
                             }
@@ -341,7 +350,7 @@ public class MainFrame extends JFrame {
                     public void actionPerformed(ActionEvent e) {
                         panel2.removeAll();
                         panel2.setLayout(new FlowLayout());
-                        for(Record record : searchFile.DoList){
+                        for (Record record : searchFile.DoList) {
                             JButton btn = new JButton(record.id + record.title);
                             panel2.add(btn);
                             btn.addActionListener(new ActionListener() {
@@ -378,14 +387,14 @@ public class MainFrame extends JFrame {
                                                 return;
                                             }
                                             record.check = statusText.getText();
-                                            if(record.check == "Y" || record.check == "N"){
+                                            if (record.check == "Y" || record.check == "N") {
                                                 JOptionPane.showMessageDialog(null, "Y 또는 N만 입력해주세요");
                                                 showPanel("firstPanel");
                                                 return;
                                             }
                                             IO.deleterow(searchFile.year, searchFile.month, searchFile.day, record.id);
                                             IO.writeRecords(searchFile);
-                                            JOptionPane.showMessageDialog(panel,"과목을 수정했습니다.");
+                                            JOptionPane.showMessageDialog(panel, "과목을 수정했습니다.");
                                             showPanel("firstPanel");
 
                                         }
@@ -488,18 +497,16 @@ public class MainFrame extends JFrame {
 
         frame.add(panel, "modifyPanel");
     }
-    private CalFile currentCalFile = null;
 
     private void createPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel titleLabel = new JLabel("일정생성");
         titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 20));
-        titleLabel.setHorizontalAlignment(JLabel.CENTER);
+        titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         panel.add(titleLabel, BorderLayout.NORTH);
+
         JPanel inputPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(8, 8, 8, 8);
@@ -509,7 +516,7 @@ public class MainFrame extends JFrame {
         gbc.gridy = 0;
         inputPanel.add(new JLabel("날짜"), gbc);
 
-        JTextField dateField = new JTextField(15);
+        dateField = new JTextField(15);
         gbc.gridx = 1;
         gbc.gridy = 0;
         inputPanel.add(dateField, gbc);
@@ -518,12 +525,10 @@ public class MainFrame extends JFrame {
         gbc.gridy = 1;
         inputPanel.add(new JLabel("기록"), gbc);
 
-        JTextArea recordArea = new JTextArea(3, 15);
+        recordArea = new JTextArea(3, 15);
         recordArea.setLineWrap(true);
         recordArea.setWrapStyleWord(true);
-
         JScrollPane scrollPane = new JScrollPane(recordArea);
-
         gbc.gridx = 1;
         gbc.gridy = 1;
         inputPanel.add(scrollPane, gbc);
@@ -532,7 +537,7 @@ public class MainFrame extends JFrame {
         gbc.gridy = 2;
         inputPanel.add(new JLabel("과목"), gbc);
 
-        JTextField subjectField = new JTextField(15);
+        subjectField = new JTextField(15);
         gbc.gridx = 1;
         gbc.gridy = 2;
         inputPanel.add(subjectField, gbc);
@@ -541,18 +546,16 @@ public class MainFrame extends JFrame {
         gbc.gridy = 3;
         inputPanel.add(new JLabel("시간"), gbc);
 
-        JTextField timeField = new JTextField(15);
+        timeField = new JTextField(15);
         gbc.gridx = 1;
         gbc.gridy = 3;
         inputPanel.add(timeField, gbc);
 
         JPanel checkPanel = new JPanel();
-        checkPanel.setLayout(
-                new BoxLayout(checkPanel, BoxLayout.Y_AXIS)
-        );
+        checkPanel.setLayout(new BoxLayout(checkPanel, BoxLayout.Y_AXIS));
 
-        JCheckBox goalCheck = new JCheckBox("목표");
-        JCheckBox continueCheck = new JCheckBox("계속");
+        goalCheck = new JCheckBox("목표");
+        continueCheck = new JCheckBox("계속");
         checkPanel.add(goalCheck);
         checkPanel.add(continueCheck);
 
@@ -568,14 +571,13 @@ public class MainFrame extends JFrame {
         buttonPanel.add(cancelButton);
         panel.add(buttonPanel, BorderLayout.SOUTH);
 
-
         confirmButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                String dateText = dateField.getText();
+                String dateText = dateField.getText().trim();
                 String contentText = recordArea.getText();
-                String subjectText = subjectField.getText();
-                String timeText = timeField.getText();
+                String subjectText = subjectField.getText().trim();
+                String timeText = timeField.getText().trim();
 
                 if (dateText.isEmpty()) {
                     JOptionPane.showMessageDialog(panel, "날짜를 입력해주세요. (예: 2026-11-27)");
@@ -597,10 +599,12 @@ public class MainFrame extends JFrame {
                     JOptionPane.showMessageDialog(panel, "연, 월, 일을 숫자로 입력해주세요.");
                     return;
                 }
+
                 if (!CalendarManager.isValidDate(year, month, day)) {
                     JOptionPane.showMessageDialog(panel, "유효하지 않은 날짜입니다.");
                     return;
                 }
+
                 if (currentCalFile == null ||
                         currentCalFile.year != year ||
                         currentCalFile.month != month ||
@@ -621,6 +625,7 @@ public class MainFrame extends JFrame {
                         }
                     }
 
+
                     String checkStatus = goalCheck.isSelected() ? "Y" : "N";
 
                     Record newRecord = new Record(currentCalFile.count, subjectText, miniute, checkStatus);
@@ -633,10 +638,12 @@ public class MainFrame extends JFrame {
                     timeField.setText("");
                     goalCheck.setSelected(false);
                     subjectField.requestFocus();
+                    return;
                 } else {
                     dayViewPanel(currentCalFile, 0);
                     showPanel("dayViewPanel");
                     currentCalFile = null;
+                    selectedDate = null;
                 }
             }
         });
@@ -646,7 +653,7 @@ public class MainFrame extends JFrame {
                 showPanel("firstPanel");
             }
         });
-        frame.add(panel,"createPanel");
+        frame.add(panel, "createPanel");
     }
 
 
@@ -803,7 +810,6 @@ public class MainFrame extends JFrame {
         java.io.File file = new java.io.File("res/" + year + " " + month + " " + day + ".txt");
         return file.exists() && file.isFile();
     }
-
 
 
     static void main() {
