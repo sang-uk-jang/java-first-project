@@ -6,6 +6,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.time.YearMonth;
 import java.util.List;
 import java.time.LocalDate;
@@ -34,6 +35,162 @@ public class MainFrame extends JFrame {
         searchPanel();
         deletePanel();
         dayViewPanel(new CalFile(2026,10,10,""), 5);
+        analysisPanel();
+    }
+
+    private void analysisPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        JLabel title = new JLabel("공부 분석");
+        title.setHorizontalAlignment(SwingConstants.CENTER);
+
+        Color backgroundColor = new Color(244, 246, 249);
+
+        panel.setBackground(backgroundColor);
+
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(20, 30, 20, 30)
+        );
+
+        title.setFont(new Font("맑은 고딕", Font.BOLD, 26));
+        title.setForeground(new Color(36, 50, 71));
+
+        title.setBorder(
+                BorderFactory.createEmptyBorder(10, 0, 10, 0)
+        );
+        JPanel panel2 = new JPanel(new GridLayout(2,2,20,20));
+        JLabel[] content = {
+                new JLabel("총 공부 시간"),
+                new JLabel("일평균 공부 시간"),
+                new JLabel("완료한 일정"),
+                new JLabel("미완료 일정")
+        };
+
+        JButton btn = new JButton("돌아가기");
+
+        btn.setBackground(new Color(55, 105, 184));
+        btn.setForeground(Color.WHITE);
+
+        btn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
+
+        btn.setPreferredSize(new Dimension(130, 35));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(true);
+
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        JLabel[] content1 = new JLabel[4];
+        int totalTime = 0;
+        int goalCount = 0;
+        int calCount =0;
+        int totalRecordCount = 0;
+
+
+        File folder = new File("res");
+
+        String[] files = folder.list(
+                (dir, name) -> name.endsWith(".txt")
+        );
+
+        if (files != null) {
+            for (String fileName : files) {
+
+                String[] date = fileName.replace(".txt", "").split(" ");
+
+                int year = Integer.parseInt(date[0]);
+                int month = Integer.parseInt(date[1]);
+                int day = Integer.parseInt(date[2]);
+                calCount++;
+
+                CalFile cal = IO.fileRead(year, month, day);
+                for(int i=0; i<cal.DoList.size(); i++){
+                    totalTime += cal.DoList.get(i).miniute;
+                    totalRecordCount++;
+                    if(cal.DoList.get(i).check.equals("Y")){
+                        goalCount++;
+                    }
+                }
+            }
+        }
+        int avgTime = calCount == 0 ? 0 : totalTime / calCount;
+
+        content1[0] = new JLabel(
+                totalTime / 60 + "시간 " + totalTime % 60 + "분"
+        );
+
+        content1[1] = new JLabel(
+                avgTime / 60 + "시간 " + avgTime % 60 + "분"
+        );
+
+        content1[2] = new JLabel(goalCount + "개");
+
+        content1[3] = new JLabel(
+                (totalRecordCount - goalCount) + "개"
+        );
+        JPanel[] panels = new JPanel[4];
+
+
+        Color[] colors = {
+                new Color(55, 105, 184),  // 파란색
+                new Color(55, 105, 184),  // 파란색
+                new Color(51, 146, 107),  // 초록색
+                new Color(212, 135, 69)   // 주황색
+        };
+
+        panel2.setOpaque(false);
+
+        for (int i = 0; i < panels.length; i++) {
+
+            panels[i] = new JPanel(new GridLayout(2, 1));
+            panels[i].setPreferredSize(new Dimension(200, 100));
+            panels[i].setBackground(Color.WHITE);
+
+            // 항목 제목
+            content[i].setHorizontalAlignment(SwingConstants.CENTER);
+            content[i].setFont(new Font("맑은 고딕", Font.PLAIN, 14));
+            content[i].setForeground(new Color(100, 110, 125));
+
+            // 통계 결과
+            content1[i].setHorizontalAlignment(SwingConstants.CENTER);
+            content1[i].setFont(new Font("맑은 고딕", Font.BOLD, 25));
+            content1[i].setForeground(colors[i]);
+
+            // 테두리와 내부 여백
+            panels[i].setBorder(
+                    BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(new Color(221, 226, 233)),
+                            BorderFactory.createEmptyBorder(10, 10, 10, 10)
+                    )
+            );
+
+            panels[i].add(content[i]);
+            panels[i].add(content1[i]);
+
+            panel2.add(panels[i]);
+        }
+
+        JPanel centerPanel = new JPanel(new FlowLayout(
+                FlowLayout.CENTER, 0, 30
+        ));
+
+        centerPanel.add(panel2);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout());
+        buttonPanel.add(btn);
+
+        panel.add(title, "North");
+        panel.add(centerPanel, "Center");
+        panel.add(buttonPanel, "South");
+        btn.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                showPanel("firstPanel");
+            }
+        });
+
+
+        frame.add(panel, "analysisPanel");
     }
 
     private void deletePanel() {
@@ -757,16 +914,20 @@ public class MainFrame extends JFrame {
         JButton deleteBtn = new JButton("일정 삭제");
         JButton modifyBtn = new JButton("일정 수정");
         JButton searchBtn = new JButton("일정 조회");
+        JButton analysisBtn = new JButton("공부 분석");
+
 
         createBtn.addActionListener(e -> showPanel("createPanel"));
         deleteBtn.addActionListener(e -> showPanel("deletePanel"));
         modifyBtn.addActionListener(e -> showPanel("modifyPanel"));
         searchBtn.addActionListener(e -> showPanel("searchPanel"));
+        analysisBtn.addActionListener(e -> showPanel("analysisPanel"));
 
         menuPanel.add(createBtn);
         menuPanel.add(deleteBtn);
         menuPanel.add(modifyBtn);
         menuPanel.add(searchBtn);
+        menuPanel.add(analysisBtn);
 
         // 달력 초기 렌더링 및 월 이동 이벤트
         Runnable renderCalendar = () -> updateCalendarGrid(panel, monthLabel, calendarGridPanel);
